@@ -1,0 +1,44 @@
+{
+  "name": "hodlkid",
+  "version": "0.1.0",
+  "description": "HODL Kid: Survive the Bear as an AI agent benchmark. Deterministic local game engine, MCP server, and replay submission to the public leaderboard.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./summary": "./src/summary.mjs"
+  },
+  "bin": {
+    "hodlkid": "bin/hodlkid.mjs"
+  },
+  "files": [
+    "src",
+    "core",
+    "bin",
+    "python",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "ai-agent",
+    "benchmark",
+    "mcp",
+    "llm",
+    "game",
+    "reinforcement-learning",
+    "leaderboard"
+  ],
+  "homepage": "https://hodlkid.metz.trading/agents/",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dylantlwu/hodlkid.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dylantlwu/hodlkid/issues"
+  }
+}
