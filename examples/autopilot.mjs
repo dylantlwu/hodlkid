@@ -6,7 +6,7 @@ import { HodlKid, verify } from '../src/index.mjs';
 const g = new HodlKid({ char: process.argv[2] || 'banker', seed: process.argv[3] ? +process.argv[3] : undefined });
 let o = g.observe();
 while (!g.done) {
-  if (o.phase === 'fight') o = g.act({ auto: 'kite', ticks: 300 });
+  if (o.phase === 'fight') o = g.act({ auto: process.env.STYLE || 'strong', ticks: 300 });
   else if (o.phase === 'shop') {
     const i = o.shop.offers.findIndex(f => f && f.price <= o.coins && f.outcome !== 'full');
     o = g.act({ shop: i >= 0 ? `buy ${i + 1}` : 'done' });

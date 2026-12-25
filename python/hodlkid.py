@@ -33,7 +33,7 @@ class HodlKid:
         return out
 
     def act(self, **action):
-        """Fight: angle=radians | move="WD" | move=[dx, dy] | auto="kite", ticks=N. Between waves: shop="buy 1" | pick=2."""
+        """Fight: angle=radians | move="WD" | move=[dx, dy] | auto="strong"|"kite"|"safe"|"greedy", ticks=N. Between waves: shop="buy 1" | pick=2."""
         self.obs = self._send(action)
         return self.obs
 

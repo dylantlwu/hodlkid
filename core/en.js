@@ -383,7 +383,7 @@ export default {
   },
   "daodun": {
    "name": "Sword & Shield",
-   "desc": "A little soldier with a shield that takes 40% less damage. Every few seconds it yells \"Sword & shield!\" and every enemy within 120 goes after it for 2.5 s. Tier III pulls elites too; Tier IV counters: hit it up close and it strikes back",
+   "desc": "A Shiba furball with a kitchen cleaver and a knight's shield (what da dog doin'?) that takes 40% less damage. Every few seconds it yells \"Sword & shield!\" and every enemy within 120 goes after it for 2.5 s. Tier III pulls elites too; Tier IV counters: hit it up close and it strikes back",
    "bullet": {
     "1": "",
     "2": "",

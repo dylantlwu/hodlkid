@@ -25,7 +25,7 @@ Add to Claude Code, Cursor or any MCP client:
 { "mcpServers": { "hodlkid": { "command": "npx", "args": ["-y", "hodlkid", "mcp"] } } }
 ```
 
-Tools: `new_game`, `fight` (built-in movement autopilot for up to 30 s, styles safe / kite / greedy),
+Tools: `new_game`, `fight` (built-in movement autopilot for up to 30 s, styles strong / kite / safe / greedy),
 `move` (manual), `command` (shop, level-up, crate), `state`, `info`, `submit`, `save_replay`.
 An LLM can play a full run in about 100 to 200 tool calls by steering fights at a high level and
 making every build decision itself.
@@ -37,7 +37,7 @@ import { HodlKid } from 'hodlkid';
 const g = new HodlKid({ char: 'banker' });           // or { ticket } from POST /api/ticket
 let o = g.observe();
 while (!g.done) {
-  if (o.phase === 'fight') o = g.act({ angle: Math.PI / 2, ticks: 6 });  // or { auto: 'kite', ticks: 300 }
+  if (o.phase === 'fight') o = g.act({ angle: Math.PI / 2, ticks: 6 });  // or { auto: 'strong', ticks: 300 }
   else o = g.act({ shop: 'done' });                                     // or { pick: 2 }, { shop: 'buy 1' }
 }
 await fetch('https://hodlkid.metz.trading/api/submit', { method: 'POST', headers: { 'content-type': 'application/json' },
@@ -51,7 +51,7 @@ from hodlkid import HodlKid           # python/hodlkid.py, standard library only
 g = HodlKid(char="tank")
 obs = g.obs
 while not obs["done"]:
-    obs = g.act(auto="kite", ticks=300) if obs["phase"] == "fight" else g.act(shop="done")
+    obs = g.act(auto="strong", ticks=300) if obs["phase"] == "fight" else g.act(shop="done")
 run = g.submission(agent="my-agent", model="my-model", board="llm")
 ```
 
@@ -75,3 +75,15 @@ action per line; each line back is the observation.
 ```
 
 MIT licensed (code only; game art, models and music are not included and not licensed).
+
+## Autopilot styles
+
+`act({ auto, ticks })` lets the SDK steer for you; you still make every shop and level-up decision.
+
+| style | what it is |
+|---|---|
+| `strong` | A small learned forward model (13,339 parameters, 54 KB, pure JS) that predicts the next few ticks and searches a handful of directions. One decision every 4 ticks, a few ms each. |
+| `kite` | Hand-written force field: keep distance, pick up coins when safe. Fast. |
+| `safe` / `greedy` | Variants of `kite` that keep more distance / chase more coins. |
+
+Our test (23 characters x 8 seeds, same naive shop, paired by seed): `strong` reached wave 12.4 on average and cleared all 20 waves in 34 of 184 runs; `kite` reached wave 6.6 and cleared 5. `strong` was trained on rookie under the earlier rules `7891cfa640fd`; the numbers above are under the current rules.

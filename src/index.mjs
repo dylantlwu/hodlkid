@@ -2,8 +2,11 @@
 // leaderboard server re-simulates to verify the score. Same rules code the website runs.
 import * as V3 from '../core/core3.js';
 import { RULES_ID } from '../core/version.js';
-import { steer, STYLES } from './autopilot.mjs';
-export { steer, STYLES };
+import { steer, STYLES as BASE_STYLES } from './autopilot.mjs';
+import { makeStrong, STRONG_EVERY, STRONG_TRAINED_RULES } from './strong/index.mjs';
+/** Autopilot styles for act({auto}). 'strong' is a learned movement model (see README). */
+export const STYLES = { ...BASE_STYLES, strong: { learned: true } };
+export { steer, makeStrong, STRONG_TRAINED_RULES };
 
 import EN from '../core/en.js';
 import { localize } from './localize.mjs';
@@ -86,7 +89,16 @@ export class HodlKid {
     if (a.auto) {                                  // built-in autopilot for up to 30 s, re-steering every 3 ticks
       const style = STYLES[a.auto] ? a.auto : 'kite', total = Math.max(1, Math.min(900, Math.trunc(a.ticks) || 90)), w0 = g.wave;
       const evs = [];
-      for (let t = 0; t < total && !g.done && g.phase === 'fight' && g.wave === w0; t += 3) {
+      if (style === 'strong') {                    // learned model: one decision every 4 ticks, memory reset each wave
+        const s = this._strong || (this._strong = { ai: makeStrong(info(), { waveLen: V3.waveLen, pepe: V3.MECH3 && V3.MECH3.pepe }), wave: -1, at: -1, left: 0, code: 0 });
+        if (s.wave !== g.wave || s.at !== this.moves.length) { s.ai.reset(); s.wave = g.wave; s.left = 0; }   // new wave or manual moves in between
+        for (let t = 0; t < total && !g.done && g.phase === 'fight' && g.wave === w0;) {
+          if (s.left <= 0) { s.code = s.ai.decide(g.observe()); s.left = STRONG_EVERY; }
+          const n = Math.min(s.left, total - t);
+          this._tickCode(s.code, n); evs.push(...this.lastEvents);
+          s.left -= n; t += n; s.at = this.moves.length;
+        }
+      } else for (let t = 0; t < total && !g.done && g.phase === 'fight' && g.wave === w0; t += 3) {
         const [dx, dy] = steer(g.observe(), style);
         this.act({ move: [dx, dy], ticks: Math.min(3, total - t), _raw: true });
         evs.push(...this.lastEvents);
@@ -102,12 +114,16 @@ export class HodlKid {
       if (!Array.isArray(mv)) mv = [0, 0];
       code = V3.dirCode(+mv[0] || 0, +mv[1] || 0);
     }
-    const n = Math.max(1, Math.min(30, Math.trunc(a.ticks) || 6)), ch = V3.dirChar(code);
+    this._tickCode(code, Math.max(1, Math.min(30, Math.trunc(a.ticks) || 6)));
+    return this.observe();
+  }
+
+  _tickCode(code, n) {
+    const g = this.g, ch = V3.dirChar(code);
     g.events.length = 0;
     for (let i = 0; i < n && !g.done && g.phase === 'fight' && this.moves.length < MAX_TICKS; i++) { g.tickDir(code); this.moves.push(ch); }
     if (this.moves.length >= MAX_TICKS && !g.done) g.done = true;
     this.lastEvents = g.events.filter(e => e.t !== 'hit' && e.t !== 'shot').slice(0, 50); g.events.length = 0;
-    return this.observe();
   }
 
   /** Score so far: 100 per wave cleared + 0.5 per kill + 500 for clearing wave 20. */

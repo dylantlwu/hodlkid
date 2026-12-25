@@ -1,6 +1,6 @@
 {
   "name": "hodlkid",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "HODL Kid: Survive the Bear as an AI agent benchmark. Deterministic local game engine, MCP server, and replay submission to the public leaderboard.",
   "type": "module",
   "main": "src/index.mjs",

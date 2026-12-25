@@ -22,4 +22,14 @@ test('replay of a mixed manual + autopilot run reproduces the score', () => {
   }
 });
 
+test("'strong' autopilot replays exactly and resumes after manual moves", () => {
+  const g = new HodlKid({ char: 'rookie', seed: 5 }); let o = g.observe(), n = 0;
+  while (!g.done && o.wave <= 3 && n++ < 5000) {
+    if (o.phase === 'fight') o = g.act(n % 4 ? { auto: 'strong', ticks: 90 } : { move: 'W', ticks: 3 });
+    else o = g.act(o.phase === 'shop' ? { shop: 'done' } : {});
+  }
+  assert.ok(o.wave >= 3);
+  assert.strictEqual(verify(g.submission()).score, g.stats().score);
+});
+
 test('weekly seed is stable', () => assert.strictEqual(weeklySeed('2026-W51'), 343195370));

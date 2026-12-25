@@ -30,7 +30,7 @@ const TOOLS = [
       weekly: { type: 'boolean', description: 'Play this week\'s fixed seed (weekly board).' },
       ranked: { type: 'boolean', description: 'Ask the server for a challenge ticket with a fresh random seed (all-time board).' },
       seed: { type: 'integer', description: 'Practice seed (unranked unless it is the weekly seed).' } } } },
-  { name: 'fight', description: 'Let the built-in movement autopilot play the current wave for up to `seconds` of game time (it stops early when the wave ends or you die). Styles: safe (keeps distance), kite (balanced, default), greedy (chases coins and crates). Returns the new state.',
+  { name: 'fight', description: 'Let the built-in movement autopilot play the current wave for up to `seconds` of game time (it stops early when the wave ends or you die). Styles: strong (learned movement model with look-ahead, the best mover), kite (balanced hand-written rules, default), safe (keeps distance), greedy (chases coins and crates). Returns the new state.',
     inputSchema: { type: 'object', properties: { style: { type: 'string', enum: Object.keys(STYLES) }, seconds: { type: 'number', minimum: 0.1, maximum: 30 } } } },
   { name: 'move', description: 'Manual movement for a short time. Give angle in radians (0 = right, pi/2 = down) or keys like "WD"; ticks 1..30 (1 tick = 1/30 s). Use full=true state to see enemy positions first.',
     inputSchema: { type: 'object', properties: { angle: { type: 'number' }, keys: { type: 'string' }, ticks: { type: 'integer', minimum: 1, maximum: 30 } } } },
